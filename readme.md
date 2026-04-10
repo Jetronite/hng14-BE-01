@@ -1,92 +1,220 @@
-@channel
-Backend Wizards — Stage 0 Task: API Integration & Data Processing Assessment
+# 🚀 Backend Wizards — Stage 0
 
-Stage 0 is live. :dart:
+## API Integration & Data Processing
 
-Build a single GET endpoint that integrates with an external API and returns a processed response.
+This project implements a **single GET endpoint** that integrates with an external API, processes the response, and returns a structured result.
 
-Task details in Airtable: link
-Explainer video: link: link
+---
 
-What it should do
+## 🧠 Overview
 
-Call the Genderize API using a name query parameter, process the raw response, and return a structured result.
+The API consumes data from the **Genderize API** and transforms it into a clean, standardized format with additional computed fields.
 
-Processing rules:
-- Extract gender, probability, and count from the API response. Rename count to sample_size
-- Compute is_confident: true when probability >= 0.7 AND sample_size >= 100. Both conditions must pass. If either fails, it's false
-- Generate processed_at on every request. UTC, ISO 8601. Not hardcoded
+Key focus areas:
 
-The endpoint you're building
+* External API integration
+* Data transformation
+* Error handling
+* Performance & reliability
 
-1. Classify Name
+---
+
+## 📡 Endpoint
+
+### Classify Name
+
+```http
 GET /api/classify?name={name}
+```
 
-Success Response (200 OK):
- json
- {
-   "status": "success",
-   "data": {
-     "name": "john",
-     "gender": "male",
-     "probability": 0.99,
-     "sample_size": 1234,
-     "is_confident": true,
-     "processed_at": "2026-04-01T12:00:00Z"
-   }
- }
+---
 
-Error Responses:
-- 400 Bad Request: Missing or empty name parameter
-- 422 Unprocessable Entity: name is not a string
-- 500/502: Upstream or server failure
+## ✅ Success Response
 
-All errors follow this structure:
- json
- { "status": "error", "message": "<error message>" }
+```json
+{
+  "status": "success",
+  "data": {
+    "name": "john",
+    "gender": "male",
+    "probability": 0.99,
+    "sample_size": 1234,
+    "is_confident": true,
+    "processed_at": "2026-04-01T12:00:00Z"
+  }
+}
+```
 
-Genderize edge cases:
-If the response comes back with gender: null or count: 0, return:
- json
- { "status": "error", "message": "No prediction available for the provided name" }
+---
 
-Additional requirements:
-- CORS header: Access-Control-Allow-Origin: *. Without this, the grading script cannot reach your server
-- Response time under 500ms, excluding external API latency
-- The endpoint must handle multiple requests without going down
+## ⚙️ Processing Logic
 
-Evaluation Criteria
-- Endpoint Availability — 10 points
-- Query Parameter Handling — 10 points
-- External API Integration — 20 points
-- Data Extraction Accuracy — 15 points
-- Confidence Logic — 15 points
-- Error Handling — 10 points
-- Edge Case Handling — 10 points
-- Response Format & Structure — 10 points
-- Total — 100 points
+The API performs the following transformations:
 
-Submission instructions
-- Any language works
-- Render is not accepted. Vercel, Railway, Heroku, AWS, PXXL App, and similar platforms are fine
-- The GitHub repo should include:
-  - A clear README
-- Test your endpoint before submitting. Confirm it returns the correct response format
+* Extracts:
 
-Submission #IMPORTANT
+  * `gender`
+  * `probability`
+  * `count` → renamed to `sample_size`
 
-Steps:
-1. Confirm your server is live. Test from multiple networks if you can
-2. Run /submit-be in #track-backend or via DM, and submit the requested URLs
-3. Submit:
-   - Your API base URL (https://yourapp.domain.app)
-   - Your GitHub repo link
-   - Your full name
-   - Your email
-   - Stack
-4. Check Thanos bot for the error or success message after each attempt
+* Computes:
 
-Pass Mark: 75/100
-Submission Deadline: Thu, 16th Apr 2026 | 11:59pm GMT+1 (WAT)
+  * `is_confident`
 
-Good luck, Backend Wizards! :rocket:
+    * `true` when:
+
+      * `probability >= 0.7`
+      * `sample_size >= 100`
+    * otherwise `false`
+
+* Generates:
+
+  * `processed_at`
+
+    * Current timestamp
+    * UTC format
+    * ISO 8601 standard
+
+---
+
+## ❌ Error Handling
+
+All errors follow a consistent structure:
+
+```json
+{
+  "status": "error",
+  "message": "<error message>"
+}
+```
+
+### Error Cases
+
+| Status Code | Scenario                          |
+| ----------- | --------------------------------- |
+| 400         | Missing or empty `name` parameter |
+| 422         | `name` is not a valid string      |
+| 422         | No prediction available           |
+| 500         | Internal server error             |
+| 502         | Upstream API failure              |
+
+---
+
+## ⚠️ Edge Cases
+
+If the external API returns:
+
+* `gender: null`
+* `count: 0`
+
+The API responds with:
+
+```json
+{
+  "status": "error",
+  "message": "No prediction available for the provided name"
+}
+```
+
+---
+
+## 🔐 Additional Requirements
+
+* CORS enabled:
+
+  ```http
+  Access-Control-Allow-Origin: *
+  ```
+
+* Response time:
+
+  * Under **500ms** (excluding external API latency)
+
+* Reliability:
+
+  * Must handle multiple concurrent requests without crashing
+
+---
+
+## 🛠 Tech Stack
+
+* Node.js
+* Express
+* Axios
+* CORS
+
+---
+
+## 🚀 Live API
+
+👉 *[Add your deployed base URL here]*
+Example:
+
+```
+https://yourapp.domain.app/api/classify?name=john
+```
+
+---
+
+## 📂 Repository
+
+👉 *[Add your GitHub repository link here]*
+
+---
+
+## 🧪 Testing
+
+Before submission, ensure:
+
+* Endpoint is reachable publicly
+* All response formats match specification
+* Error handling works correctly
+* Edge cases are handled
+* CORS is enabled
+
+---
+
+## 📊 Evaluation Criteria
+
+| Category                 | Points  |
+| ------------------------ | ------- |
+| Endpoint Availability    | 10      |
+| Query Parameter Handling | 10      |
+| External API Integration | 20      |
+| Data Extraction Accuracy | 15      |
+| Confidence Logic         | 15      |
+| Error Handling           | 10      |
+| Edge Case Handling       | 10      |
+| Response Format          | 10      |
+| **Total**                | **100** |
+
+---
+
+## 📅 Deadline
+
+**April 16, 2026 — 11:59 PM (WAT)**
+
+---
+
+## 📌 Submission Checklist
+
+* [ ] Live API URL
+* [ ] GitHub repository
+* [ ] Correct response format
+* [ ] All edge cases handled
+* [ ] CORS enabled
+
+---
+
+## 🙌 Notes
+
+* This is a **single endpoint project**, not a full backend system
+* Focus is on **correctness, structure, and reliability**
+* Designed to meet strict automated grading requirements
+
+---
+
+## 🧭 Acknowledgment
+
+Backend Wizards Challenge — Stage 0
+Focused on building strong backend fundamentals through real-world API integration.
